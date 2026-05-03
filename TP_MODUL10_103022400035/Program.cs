@@ -1,26 +1,24 @@
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddRazorPages();
+// 1. DAFTARKAN SERVICES
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+// 2. AKTIFKAN SWAGGER (Taruh di luar IF IsDevelopment dulu untuk memastikan)
+app.UseSwagger();
+app.UseSwaggerUI(c =>
 {
-    app.UseExceptionHandler("/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
-}
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Movie API V1");
+    c.RoutePrefix = "swagger"; // Ini memastikan rutenya adalah /swagger
+});
 
 app.UseHttpsRedirection();
-
-app.UseRouting();
-
 app.UseAuthorization();
 
-app.MapStaticAssets();
-app.MapRazorPages()
-   .WithStaticAssets();
+// 3. MAP CONTROLLER (WAJIB ADA)
+app.MapControllers();
 
-
+app.Run();
